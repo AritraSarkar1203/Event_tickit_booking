@@ -39,11 +39,28 @@ export interface EventsListResponse {
   pagination: PaginationMeta;
 }
 
+export interface CreateEventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  eventDate: string;
+  ticketPrice: number;
+  totalCapacity: number;
+}
+
+export type UpdateEventPayload = Partial<CreateEventPayload>;
+
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface BookingItem {
   id: string;
   userId?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
   eventId: string;
   eventName?: string;
   venue?: string;

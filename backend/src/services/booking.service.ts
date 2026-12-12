@@ -60,6 +60,36 @@ export async function getMyBookings(userId: string) {
   }));
 }
 
+export async function getAllBookings() {
+  const bookings = await prisma.booking.findMany({
+    include: {
+      event: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return bookings.map((booking) => ({
+    id: booking.id,
+    userId: booking.userId,
+    user: booking.user,
+    eventId: booking.eventId,
+    eventName: booking.event?.name ?? 'Unknown Event',
+    venue: booking.event?.venue ?? 'Unknown Venue',
+    eventDate: booking.event?.eventDate ?? null,
+    quantity: booking.quantity,
+    totalPrice: booking.totalPrice.toString(),
+    bookingDate: booking.createdAt,
+    status: booking.status,
+  }));
+}
+
 export async function cancelBooking(userId: string, bookingId: string) {
   return prisma.$transaction(async (tx) => {
     const booking = await tx.booking.findUnique({

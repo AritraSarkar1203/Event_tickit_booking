@@ -1,5 +1,13 @@
 import { apiClient } from './client';
-import type { AuthResponse, BookingItem, EventsListResponse, User } from '../types';
+import type {
+  AuthResponse,
+  BookingItem,
+  CreateEventPayload,
+  EventItem,
+  EventsListResponse,
+  UpdateEventPayload,
+  User,
+} from '../types';
 
 export async function registerUser(payload: {
   name: string;
@@ -54,4 +62,26 @@ export async function cancelBooking(bookingId: string): Promise<BookingItem> {
     `/bookings/${bookingId}/cancel`
   );
   return res.data.data.booking;
+}
+
+export async function createEvent(payload: CreateEventPayload): Promise<EventItem> {
+  const res = await apiClient.post<{ data: { event: EventItem } }>('/events', payload);
+  return res.data.data.event;
+}
+
+export async function updateEvent(
+  eventId: string,
+  payload: UpdateEventPayload
+): Promise<EventItem> {
+  const res = await apiClient.patch<{ data: { event: EventItem } }>(`/events/${eventId}`, payload);
+  return res.data.data.event;
+}
+
+export async function deleteEvent(eventId: string): Promise<void> {
+  await apiClient.delete(`/events/${eventId}`);
+}
+
+export async function fetchAllBookings(): Promise<BookingItem[]> {
+  const res = await apiClient.get<{ data: { bookings: BookingItem[] } }>('/bookings');
+  return res.data.data.bookings;
 }

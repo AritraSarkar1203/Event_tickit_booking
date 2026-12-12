@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { bookTickets, cancelBooking, getMyBookings } from '../services/booking.service.js';
+import { bookTickets, cancelBooking, getAllBookings, getMyBookings } from '../services/booking.service.js';
 
 export async function createBooking(req: Request, res: Response): Promise<void> {
   const { eventId, quantity } = req.body as { eventId: string; quantity: number };
@@ -13,6 +13,15 @@ export async function createBooking(req: Request, res: Response): Promise<void> 
 
 export async function listMyBookings(req: Request, res: Response): Promise<void> {
   const bookings = await getMyBookings(req.user!.userId);
+
+  res.status(200).json({
+    status: 'success',
+    data: { bookings },
+  });
+}
+
+export async function listAllBookings(_req: Request, res: Response): Promise<void> {
+  const bookings = await getAllBookings();
 
   res.status(200).json({
     status: 'success',

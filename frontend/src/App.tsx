@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { extractErrorMessage, tokenStorage } from './api/client';
 import { fetchEvents, fetchMyBookings, getMe, logoutUser } from './api/services';
+import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
 import { BookingSection } from './components/BookingSection';
 import { EventsSection } from './components/EventsSection';
@@ -10,6 +11,7 @@ import type { AuthResponse, BookingItem, EventItem, User } from './types';
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [activeView, setActiveView] = useState<'events' | 'admin'>('events');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
@@ -123,6 +125,7 @@ export function App() {
     } finally {
       tokenStorage.clear();
       setUser(null);
+      setActiveView('events');
       setBookings([]);
     }
   };
@@ -134,7 +137,16 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Header user={user} onOpenAuth={handleOpenAuth} onLogout={handleLogout} />
+      <Header
+        user={user}
+        activeView={activeView}
+        onChangeView={(view) => {
+          if (view === 'admin' && user?.role !== 'ADMIN') return;
+          setActiveView(view);
+        }}
+        onOpenAuth={handleOpenAuth}
+        onLogout={handleLogout}
+      />
 
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
         {notice && (
@@ -150,32 +162,42 @@ export function App() {
           </div>
         )}
 
-        <EventsSection
-          events={events}
-          loading={eventsLoading}
-          error={eventsError}
-          searchQuery={searchQuery}
-          selectedEventId={selectedEvent?.id ?? null}
-          onSearchChange={setSearchQuery}
-          onSelectEvent={setSelectedEvent}
-          onRetry={() => loadEvents(searchQuery)}
-        />
+        {activeView === 'admin' && user?.role === 'ADMIN' ? (
+          <AdminDashboard
+            events={events}
+            eventsLoading={eventsLoading}
+            onEventsChanged={() => loadEvents(searchQuery)}
+          />
+        ) : (
+          <>
+            <EventsSection
+              events={events}
+              loading={eventsLoading}
+              error={eventsError}
+              searchQuery={searchQuery}
+              selectedEventId={selectedEvent?.id ?? null}
+              onSearchChange={setSearchQuery}
+              onSelectEvent={setSelectedEvent}
+              onRetry={() => loadEvents(searchQuery)}
+            />
 
-        <BookingSection
-          selectedEvent={selectedEvent}
-          user={user}
-          onRequireAuth={() => handleOpenAuth('login')}
-          onBookingSuccess={handleBookingOrCancelSuccess}
-        />
+            <BookingSection
+              selectedEvent={selectedEvent}
+              user={user}
+              onRequireAuth={() => handleOpenAuth('login')}
+              onBookingSuccess={handleBookingOrCancelSuccess}
+            />
 
-        <MyBookingsSection
-          user={user}
-          bookings={bookings}
-          loading={bookingsLoading}
-          error={bookingsError}
-          onRequireAuth={() => handleOpenAuth('login')}
-          onRefreshBookings={handleBookingOrCancelSuccess}
-        />
+            <MyBookingsSection
+              user={user}
+              bookings={bookings}
+              loading={bookingsLoading}
+              error={bookingsError}
+              onRequireAuth={() => handleOpenAuth('login')}
+              onRefreshBookings={handleBookingOrCancelSuccess}
+            />
+          </>
+        )}
       </main>
 
       <AuthModal

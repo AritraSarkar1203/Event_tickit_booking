@@ -188,3 +188,15 @@ Base path: `/api/v1`
 - `PATCH /events/:id` — Update event (`ADMIN` only)
 - `POST /events/:id/seats` — Add seats atomically (`ADMIN` only)
 - `DELETE /events/:id` — Delete event (`ADMIN` only)
+
+
+## Admin Panel
+
+An Admin Dashboard view is integrated into the existing React single-page application (`frontend/src/components/AdminDashboard.tsx`) and is accessible only to users with the `ADMIN` role.
+
+### Features
+- **Role-Based Access**: Admin navigation (`Admin Panel` toggle in the header) is shown only to `ADMIN` users; all admin API endpoints are protected by backend `authenticate` and `authorize(Role.ADMIN)` middleware.
+- **Dashboard Summary**: Displays total events, total bookings, total available seats, and booking statistics (confirmed vs. cancelled count and confirmed revenue).
+- **Event Management**: List all events, create new events (name, unique event code, venue, category, date, ticket price, total seats), edit existing event details, and delete events (`POST /api/v1/events`, `PATCH /api/v1/events/:id`, `DELETE /api/v1/events/:id`).
+- **Booking Management**: View all customer bookings (`GET /api/v1/bookings`) with booking ID, user details, event name, quantity, total price, booking date, and status.
+- **No Payment Integration**: Payment processing is intentionally not implemented.

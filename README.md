@@ -7,8 +7,8 @@ A full-stack Event Ticket Booking System built in structured stages.
 | Section | Scope | Status |
 |---|---|---|
 | Section 1 | Architecture + Backend Setup + Authentication + Event Management | Completed |
-| Section 2 | Booking Engine + Inventory + Temporary Ticket Reservation | Pending approval |
-| Section 3 | Frontend + Payment Integration | Pending |
+| Section 2 | Booking Engine + Atomic Seat Inventory + Cancellation | Completed |
+| Section 3 | Single-Page React + TypeScript + Tailwind Frontend & Backend Integration | Completed |
 | Section 4 | Testing + Optimization + Deployment + Documentation | Pending |
 
 ## Architecture Overview (Section 1)
@@ -17,6 +17,67 @@ A full-stack Event Ticket Booking System built in structured stages.
 - **Security & Validation**: JWT (access + rotating DB-backed refresh tokens), `bcrypt`, `zod`, `helmet`, `cors`, `express-rate-limit` (in-memory, no Redis)
 - **Observability**: `pino` + `pino-http` structured logging with automatic secret redaction, `/api/v1/health` DB readiness probe, graceful `SIGINT`/`SIGTERM` shutdown
 - **Testing**: Jest (ESM) + Supertest
+
+## Phase 2: Booking Engine & Inventory
+
+- **Atomic Ticket Booking** (`POST /api/v1/bookings`): Transactional seat reservation that validates event existence, future event date, positive integer quantity, and sufficient `availableSeats` before decrementing inventory.
+- **User Bookings** (`GET /api/v1/bookings/me`): Returns the authenticated user's bookings with event details, quantity, total price, booking date, and status.
+- **Booking Cancellation** (`POST /api/v1/bookings/:id/cancel`): Prevents duplicate cancellations, blocks cancellation of past events or other users' bookings, and atomically restores `availableSeats`.
+
+## Phase 3: Single-Page Event Booking Frontend
+
+- **Stack**: React 19, TypeScript, Vite, Tailwind CSS v4, Axios, Vitest + React Testing Library (`happy-dom`)
+- **Features**:
+  - **Header**: App branding, user profile info, Login/Register modal trigger, and Logout.
+  - **Events Section**: Upcoming event cards with category, venue, date, price, available seats, live search, and disabled states for sold-out/past events.
+  - **Booking Section**: Ticket quantity selector, dynamic total price calculation, validation, and loading/success/error feedback.
+  - **My Bookings Section**: Displays user bookings with status badges and Cancel Booking support.
+  - **Authentication**: Login/Register modal with client-side validation and automatic JWT refresh via Axios interceptors.
+
+### Frontend Structure
+
+```text
+frontend/
+├── .env                    # VITE_API_URL=http://localhost:5000/api/v1
+├── .env.example
+├── vite.config.ts          # Vite + Tailwind CSS v4 + Vitest
+└── src/
+    ├── api/
+    │   ├── client.ts       # Central Axios instance & token refresh
+    │   └── services.ts     # Typed API functions
+    ├── components/
+    │   ├── AuthModal.tsx
+    │   ├── BookingSection.tsx
+    │   ├── EventsSection.tsx
+    │   ├── Header.tsx
+    │   └── MyBookingsSection.tsx
+    ├── types/index.ts
+    ├── App.tsx
+    └── App.test.tsx
+```
+
+### Local Setup (Frontend)
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser (with the backend running on `http://localhost:5000`).
+
+### Running Tests
+
+```bash
+# Backend tests (Jest + Supertest)
+cd backend
+npm test
+
+# Frontend tests (Vitest + React Testing Library)
+cd frontend
+npm test
+```
 
 ### Layered Backend Structure
 

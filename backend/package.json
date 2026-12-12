@@ -1,5 +1,5 @@
 {
-  "name": "event-ticket-booking-backend",
+  "name": "ticket",
   "version": "1.0.0",
   "description": "Event Ticket Booking System - Backend API (Section 1)",
   "type": "module",
@@ -52,5 +52,10 @@
     "ts-jest": "^29.2.6",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
-  }
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "author": "",
+  "types": "./dist/server.d.ts"
 }

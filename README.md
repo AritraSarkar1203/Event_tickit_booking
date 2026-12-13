@@ -200,3 +200,10 @@ An Admin Dashboard view is integrated into the existing React single-page applic
 - **Event Management**: List all events, create new events (name, unique event code, venue, category, date, ticket price, total seats), edit existing event details, and delete events (`POST /api/v1/events`, `PATCH /api/v1/events/:id`, `DELETE /api/v1/events/:id`).
 - **Booking Management**: View all customer bookings (`GET /api/v1/bookings`) with booking ID, user details, event name, quantity, total price, booking date, and status.
 - **No Payment Integration**: Payment processing is intentionally not implemented.
+
+## AI Usage:
+- For making this project at initial level I brainstrom with Claude and Chatgpt to define the project structure, how would be the flow of the project and teh data, how to identify the bottleneck during the architecture level.
+- So during selection of the tech stack, chossing correct dataase, the database approx schema,I learn and discuss with AI for the best possible way to find and build a operetional prototype.
+- I use Antigravity gemni for building the project in a phase wise structure , for better development and follow the TDD approach(for first time in development) of the project structure from backend-> ticket booking system->frontend.
+- The testing of the api routes with the help of AI I testes in the POSTMAN in manual level and try to resolve if any issue come with the gemni help.
+- (pending work) This is totally a local system for now, after the test I will deploy this and update the README.
